@@ -4,14 +4,42 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Supercar Showdown — TikTok Live Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="stage">
     <canvas id="game" width="1080" height="1920"></canvas>
     <div id="boostbar"></div>
-    <div id="hint">Klik tombol / tekan <b>1–0</b> buat BOOST &nbsp;•&nbsp; <b>Spasi</b> mulai/jeda &nbsp;•&nbsp; <b>R</b> balapan baru &nbsp;•&nbsp; <b>G</b> gift acak</div>
+    <div id="bar2">
+      <button id="musicBtn" type="button">🎵 MUSIK: OFF</button>
+      <div id="hint">Klik tombol / tekan <b>1–0</b> buat BOOST &nbsp;•&nbsp; <b>Spasi</b> mulai/jeda &nbsp;•&nbsp; <b>R</b> balapan baru &nbsp;•&nbsp; <b>G</b> gift acak</div>
+    </div>
   </div>
+  <div id="ytplayer" style="position:absolute;width:2px;height:2px;overflow:hidden;left:-10px;top:-10px;"></div>
   <script src="game.js"></script>
+  <script>
+    // Musik latar: kompilasi "Top Songs 2026 - Playlist 2026 - Top Hits & Music 2026" (YouTube).
+    // Ganti VIDEO_ID di bawah kalau mau kompilasi lain. Diputar lewat player resmi YouTube (embed).
+    var YT_VIDEO_ID = "D8SjwKIXrNY";
+    var ytPlayer = null, musicOn = false;
+    var tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player("ytplayer", {
+        videoId: YT_VIDEO_ID,
+        playerVars: { autoplay: 0, loop: 1, playlist: YT_VIDEO_ID, controls: 0, playsinline: 1 },
+      });
+    }
+    document.getElementById("musicBtn").addEventListener("click", function () {
+      if (!ytPlayer || !ytPlayer.playVideo) return;
+      if (musicOn) { ytPlayer.pauseVideo(); this.textContent = "🎵 MUSIK: OFF"; }
+      else { ytPlayer.playVideo(); this.textContent = "🎵 MUSIK: ON"; }
+      musicOn = !musicOn;
+    });
+  </script>
 </body>
 </html>

@@ -29,9 +29,33 @@ Nggak perlu install apa pun. Buka `index.html` di browser (Chrome), tekan
 | Tekan **R** | Paksa balapan baru |
 
 **Sambungkan ke gift TikTok beneran:** pakai [TikFinity](https://tikfinity.zerody.one/)
-atau tool sejenis — atur tiap gift (Rose, TikTok, GG, dll.) untuk mengirim
-*keystroke* (tombol 1–0 atau G) ke jendela browser ini. Mobil yang di-boost
-langsung ngegas pakai nitro, jadi penonton beneran bisa ngubah hasil balapan.
+atau tool sejenis — atur tiap gift untuk mengirim *keystroke* (tombol 1–0
+atau G) ke jendela browser ini. Mobil yang di-boost langsung ngegas pakai
+nitro, jadi penonton beneran bisa ngubah hasil balapan.
+
+## Hubungkan ke TikTok LIVE — langkah lengkap
+
+1. Install **TikTok LIVE Studio** (PC) dan login akunmu, siapkan scene 9:16.
+2. Tambahkan game sebagai sumber: *Browser* (URL halaman game) atau
+   *Window Capture* jendela Chrome yang membuka `index.html` fullscreen (F11).
+3. Buka **TikFinity** → *Setup* → hubungkan username TikTok-mu → pastikan
+   statusnya *Connected*.
+4. Di TikFinity buka *Actions & Events* → buat action per gift (aksi:
+   *Simulate Key Press*, jendela game harus fokus):
+   - Mawar → `1` (Ferrari) • TikTok → `2` (McLaren) • Mobil Sport → `3` (Lamborghini)
+   - Hati → `4` (Porsche) • Money Gun → `5` (Mercedes-AMG) • Roket → `6` (Red Bull)
+   - Angsa → `7` (Aston Martin) • Galaksi → `8` (Bugatti) • Motor → `9` (BMW M)
+   - Singa → `0` (Koenigsegg) • gift lain (opsional) → `G` (boost acak)
+5. Test dulu pakai fitur *Test Gift* di TikFinity, lalu **Go Live**.
+
+## Musik & font
+
+- **Musik:** tombol **🎵 MUSIK** di bawah game memutar kompilasi
+  "Top Songs 2026 — Top Hits & Music 2026" dari YouTube (looping, lewat
+  player resmi YouTube). Ganti videonya: edit `YT_VIDEO_ID` di `index.html`.
+  Catatan: lagu komersial di TikTok Live bisa kena mute hak cipta.
+- **Font (Google Fonts):** **Orbitron** buat judul & angka besar (vibe
+  racing/futuristik), **Archivo** buat label, chat & tombol (bersih, terbaca).
 
 ## Mekanik balapan
 
@@ -41,7 +65,8 @@ langsung ngegas pakai nitro, jadi penonton beneran bisa ngubah hasil balapan.
   jadi hasilnya nggak ketebak.
 - **Rubber-banding** halus: yang ketinggalan dibantu dikit, yang di depan
   ditekan dikit — finish hampir selalu rapat dan dramatis.
-- BOOST penonton = nitro: kecepatan ×1,9 selama 2 detik + api knalpot.
+- BOOST penonton = nitro: kecepatan ×2,3, dan gift bertumpuk memperpanjang
+  nitro (maks 6 detik) + api knalpot.
 - Menang = confetti + banner juara; total kemenangan tersimpan
   (`localStorage`) jadi klasemen tetap ada walau browser ditutup.
 - Panel bawah: posisi live top-5 + feed chat simulasi biar layar selalu hidup.
@@ -55,3 +80,6 @@ langsung ngegas pakai nitro, jadi penonton beneran bisa ngubah hasil balapan.
   pngmart.com, pngplay.com, pngkey.com — dicari via Google Images,
   dipangkas & diseragamkan menghadap kanan). Kalau satu gambar gagal
   dimuat, game otomatis pakai gambar vektor cadangan.
+- `assets/gifts/` — ikon gift TikTok asli (sumber: cdn.tik.tools) yang tampil
+  di samping nama tiap mobil: Mawar, TikTok, Mobil Sport, Hati, Money Gun,
+  Roket, Angsa, Galaksi, Motor, Singa.
