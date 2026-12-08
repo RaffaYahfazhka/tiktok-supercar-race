@@ -11,23 +11,44 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
 const CARS = [
-  { name: "FERRARI",      short: "FER", color: "#e10600", accent: "#ffd200", key: "1", img: "assets/ferrari.png" },
-  { name: "McLAREN",      short: "MCL", color: "#ff8000", accent: "#47c7fc", key: "2", img: "assets/mclaren.png" },
-  { name: "LAMBORGHINI",  short: "LAM", color: "#f5c518", accent: "#111111", key: "3", img: "assets/lambo.png" },
-  { name: "PORSCHE",      short: "POR", color: "#c8ccd2", accent: "#d5001c", key: "4", img: "assets/porsche.png" },
-  { name: "MERCEDES-AMG", short: "AMG", color: "#00a19c", accent: "#e8e8e8", key: "5", img: "assets/mercedes.png" },
-  { name: "RED BULL",     short: "RBR", color: "#1e2a56", accent: "#ffc906", key: "6", img: "assets/redbull.png" },
-  { name: "ASTON MARTIN", short: "AST", color: "#005f4f", accent: "#cedc00", key: "7", img: "assets/aston.png" },
-  { name: "BUGATTI",      short: "BUG", color: "#2a52e0", accent: "#e4002b", key: "8", img: "assets/bugatti.png" },
-  { name: "BMW M",        short: "BMW", color: "#e8e8e8", accent: "#0066b1", key: "9", img: "assets/bmw.png" },
-  { name: "KOENIGSEGG",   short: "KOE", color: "#5a5f6a", accent: "#ff6a00", key: "0", img: "assets/koenigsegg.png" },
+  { name: "FERRARI",      short: "FER", color: "#e10600", accent: "#ffd200", key: "1", img: "assets/ferrari.png",    gift: "assets/gifts/rose.png",      giftName: "Mawar" },
+  { name: "McLAREN",      short: "MCL", color: "#ff8000", accent: "#47c7fc", key: "2", img: "assets/mclaren.png",    gift: "assets/gifts/tiktok.png",    giftName: "TikTok" },
+  { name: "LAMBORGHINI",  short: "LAM", color: "#f5c518", accent: "#111111", key: "3", img: "assets/lambo.png",      gift: "assets/gifts/sportscar.png", giftName: "Mobil Sport" },
+  { name: "PORSCHE",      short: "POR", color: "#c8ccd2", accent: "#d5001c", key: "4", img: "assets/porsche.png",    gift: "assets/gifts/heart.png",     giftName: "Hati" },
+  { name: "MERCEDES-AMG", short: "AMG", color: "#00a19c", accent: "#e8e8e8", key: "5", img: "assets/mercedes.png",   gift: "assets/gifts/moneygun.png",  giftName: "Money Gun" },
+  { name: "RED BULL",     short: "RBR", color: "#1e2a56", accent: "#ffc906", key: "6", img: "assets/redbull.png",    gift: "assets/gifts/rocket.png",    giftName: "Roket" },
+  { name: "ASTON MARTIN", short: "AST", color: "#005f4f", accent: "#cedc00", key: "7", img: "assets/aston.png",      gift: "assets/gifts/swan.png",      giftName: "Angsa" },
+  { name: "BUGATTI",      short: "BUG", color: "#2a52e0", accent: "#e4002b", key: "8", img: "assets/bugatti.png",    gift: "assets/gifts/galaxy.png",    giftName: "Galaksi" },
+  { name: "BMW M",        short: "BMW", color: "#e8e8e8", accent: "#0066b1", key: "9", img: "assets/bmw.png",        gift: "assets/gifts/motorcycle.png", giftName: "Motor" },
+  { name: "KOENIGSEGG",   short: "KOE", color: "#5a5f6a", accent: "#ff6a00", key: "0", img: "assets/koenigsegg.png", gift: "assets/gifts/lion.png",      giftName: "Singa" },
 ];
 
-// preload gambar mobil (PNG transparan, semua menghadap kanan)
+// preload gambar mobil + ikon gift TikTok (PNG transparan)
 for (const c of CARS) {
   const im = new Image();
   im.src = c.img;
   c.image = im;
+  const gi = new Image();
+  gi.src = c.gift;
+  c.giftImage = gi;
+}
+
+// label jalur: ikon gift + nama mobil + nama gift (dipakai sprite & fallback)
+function drawLaneLabel(car, cy) {
+  const topY = cy - TRACK.laneH / 2;
+  const gi = car.giftImage;
+  if (gi && gi.complete && gi.naturalWidth > 0) {
+    const gs = 36, gr = gi.naturalHeight / gi.naturalWidth;
+    ctx.drawImage(gi, TRACK.x + 2, topY + 2, gs, gs * gr);
+  }
+  ctx.fillStyle = "#fff"; ctx.font = "bold 20px Archivo"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText(car.name, TRACK.x + 44, topY + 17);
+  const nw = ctx.measureText(car.name).width;
+  ctx.fillStyle = "#ffb3c8"; ctx.font = "600 16px Archivo";
+  ctx.fillText("• kirim " + car.giftName, TRACK.x + 50 + nw, topY + 17);
+  ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "bold 16px Archivo"; ctx.textAlign = "right";
+  ctx.fillText("[" + car.key + "]", FINISH_X + 62, cy);
+  ctx.textAlign = "left";
 }
 
 // ---- layout lintasan ----
@@ -184,12 +205,7 @@ function drawCar(car) {
       ctx.closePath(); ctx.fill(); ctx.restore();
     }
     ctx.drawImage(img, cx - iw / 2, cy - ih / 2, iw, ih);
-    // nama + nomor tombol
-    ctx.fillStyle = "#fff"; ctx.font = "bold 20px Arial"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.fillText(car.name, TRACK.x + 6, cy - TRACK.laneH / 2 + 16);
-    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "bold 16px Arial"; ctx.textAlign = "right";
-    ctx.fillText("[" + car.key + "]", FINISH_X + 62, cy);
-    ctx.textAlign = "left";
+    drawLaneLabel(car, cy);
     return;
   }
   ctx.save();
@@ -219,7 +235,7 @@ function drawCar(car) {
   ctx.fillRect(-L / 2 - 2, -Wd / 2 + 2, 8, Wd - 4);
   // label singkatan
   ctx.fillStyle = "rgba(0,0,0,.55)";
-  ctx.font = "bold 17px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "bold 17px Archivo"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(car.short, -L / 2 + 26, 1);
   ctx.restore();
 
@@ -237,11 +253,7 @@ function drawCar(car) {
     ctx.closePath(); ctx.fill();
     ctx.restore();
   }
-  // nama + nomor tombol
-  ctx.fillStyle = "#fff"; ctx.font = "bold 20px Arial"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  ctx.fillText(car.name, TRACK.x + 6, cy - TRACK.laneH / 2 + 16);
-  ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "bold 16px Arial"; ctx.textAlign = "right";
-  ctx.fillText("[" + car.key + "]", FINISH_X + 62, cy);
+  drawLaneLabel(car, cy);
 }
 
 function roundRect(x, y, w, h, r) {
@@ -263,25 +275,25 @@ function draw() {
 
   // header
   ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-  ctx.font = "900 54px Arial";
+  ctx.font = "900 54px Orbitron, Archivo";
   ctx.fillText("SUPERCAR SHOWDOWN", 40, 84);
-  ctx.font = "bold 26px Arial"; ctx.fillStyle = "#ffb300";
+  ctx.font = "700 25px Orbitron, Archivo"; ctx.fillStyle = "#ffb300";
   ctx.fillText("BALAPAN #" + raceNo + "  •  SIAPA JUARA KALI INI?", 40, 128);
   // badge LIVE
   ctx.fillStyle = "#e10600"; roundRect(W - 190, 44, 150, 52, 26); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.font = "bold 28px Arial"; ctx.textAlign = "center";
+  ctx.fillStyle = "#fff"; ctx.font = "bold 28px Archivo"; ctx.textAlign = "center";
   ctx.fillText("● LIVE", W - 115, 80);
   ctx.textAlign = "left";
 
   // papan juara (top-3 kemenangan)
   const sorted = [...CARS].sort((a, b) => (wins[b.name] || 0) - (wins[a.name] || 0));
-  ctx.font = "bold 24px Arial"; ctx.fillStyle = "#9aa3b2";
+  ctx.font = "bold 24px Archivo"; ctx.fillStyle = "#9aa3b2";
   ctx.fillText("🏆 KLASEMEN MENANG", 40, 178);
   sorted.slice(0, 3).forEach((c, i) => {
     const x = 40 + i * 345;
     ctx.fillStyle = "rgba(255,255,255,.06)"; roundRect(x, 192, 325, 62, 12); ctx.fill();
     ctx.fillStyle = c.color; roundRect(x + 10, 206, 34, 34, 8); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.font = "bold 24px Arial";
+    ctx.fillStyle = "#fff"; ctx.font = "bold 24px Archivo";
     ctx.fillText((i + 1) + ". " + c.name, x + 56, 232);
     ctx.textAlign = "right"; ctx.fillText((wins[c.name] || 0) + "x", x + 312, 232); ctx.textAlign = "left";
   });
@@ -301,7 +313,7 @@ function draw() {
     ctx.fillStyle = (r + c2) % 2 ? "#111" : "#fff";
     ctx.fillRect(FINISH_X + c2 * 14, TRACK.y - 8 + r * 27, 14, 27);
   }
-  ctx.fillStyle = "#ffd700"; ctx.font = "bold 22px Arial"; ctx.textAlign = "center";
+  ctx.fillStyle = "#ffd700"; ctx.font = "bold 22px Archivo"; ctx.textAlign = "center";
   ctx.fillText("FINISH", FINISH_X + 14, TRACK.y - 20); ctx.textAlign = "left";
 
   // mobil (urut gambar: yang belakang dulu)
@@ -324,26 +336,28 @@ function draw() {
   // panel bawah: posisi live + chat
   const panelY = 1560;
   ctx.fillStyle = "rgba(255,255,255,.05)"; roundRect(40, panelY, 620, 320, 14); ctx.fill();
-  ctx.fillStyle = "#9aa3b2"; ctx.font = "bold 22px Arial"; ctx.textAlign = "left";
+  ctx.fillStyle = "#9aa3b2"; ctx.font = "bold 22px Archivo"; ctx.textAlign = "left";
   ctx.fillText("POSISI LIVE", 64, panelY + 36);
   const order = [...cars].sort((a, b) => b.pos - a.pos);
   order.slice(0, 5).forEach((c, i) => {
     const y = panelY + 78 + i * 46;
     ctx.fillStyle = c.color; roundRect(64, y - 18, 26, 26, 6); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.font = "bold 24px Arial";
-    ctx.fillText((i + 1) + ". " + c.name, 102, y + 4);
+    const gi = c.giftImage;
+    if (gi && gi.complete && gi.naturalWidth > 0) ctx.drawImage(gi, 98, y - 15, 28, 28 * gi.naturalHeight / gi.naturalWidth);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 24px Archivo";
+    ctx.fillText((i + 1) + ". " + c.name, 134, y + 4);
     ctx.textAlign = "right"; ctx.fillStyle = "#9aa3b2";
     ctx.fillText(Math.floor(c.pos * 100) + "%", 636, y + 4); ctx.textAlign = "left";
   });
 
   ctx.fillStyle = "rgba(255,255,255,.05)"; roundRect(684, panelY, 356, 320, 14); ctx.fill();
-  ctx.fillStyle = "#9aa3b2"; ctx.font = "bold 22px Arial"; ctx.textAlign = "left";
+  ctx.fillStyle = "#9aa3b2"; ctx.font = "bold 22px Archivo"; ctx.textAlign = "left";
   ctx.fillText("CHAT", 708, panelY + 36);
   chatFeed.slice(-6).forEach((m, i) => {
     const y = panelY + 78 + i * 42;
-    ctx.fillStyle = "#ffb300"; ctx.font = "bold 20px Arial";
+    ctx.fillStyle = "#ffb300"; ctx.font = "bold 20px Archivo";
     ctx.fillText(m.user + ":", 708, y);
-    ctx.fillStyle = "#e8eaf0"; ctx.font = "20px Arial";
+    ctx.fillStyle = "#e8eaf0"; ctx.font = "20px Archivo";
     const label = m.user + ": ";
     ctx.fillText(m.text.slice(0, 24), 708 + ctx.measureText(label).width + 2, y);
   });
@@ -352,30 +366,30 @@ function draw() {
   if (state === "countdown") {
     ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = "#fff"; ctx.textAlign = "center";
-    ctx.font = "900 120px Arial";
+    ctx.font = "900 120px Orbitron, Archivo";
     ctx.fillText(String(Math.max(1, Math.ceil(3 - stateT))), W / 2, H / 2 - 60);
-    ctx.font = "bold 40px Arial";
+    ctx.font = "bold 40px Archivo";
     ctx.fillText("BALAPAN #" + raceNo + " DIMULAI...", W / 2, H / 2 + 30);
-    ctx.font = "28px Arial"; ctx.fillStyle = "#ffb300";
+    ctx.font = "28px Archivo"; ctx.fillStyle = "#ffb300";
     ctx.fillText("Pilih jagoanmu & kirim BOOST!", W / 2, H / 2 + 84);
     ctx.textAlign = "left";
   }
   if (state === "finished" && winner) {
     ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center";
-    ctx.font = "900 64px Arial"; ctx.fillStyle = winner.color;
+    ctx.font = "900 64px Orbitron, Archivo"; ctx.fillStyle = winner.color;
     ctx.fillText("🏆 " + winner.name, W / 2, H / 2 - 90);
-    ctx.fillStyle = "#fff"; ctx.font = "900 92px Arial";
+    ctx.fillStyle = "#fff"; ctx.font = "900 92px Orbitron, Archivo";
     ctx.fillText("MENANG!", W / 2, H / 2 + 10);
-    ctx.font = "bold 34px Arial"; ctx.fillStyle = "#ffd700";
+    ctx.font = "bold 34px Archivo"; ctx.fillStyle = "#ffd700";
     ctx.fillText("Total kemenangan: " + (wins[winner.name] || 0) + "x", W / 2, H / 2 + 72);
-    ctx.font = "28px Arial"; ctx.fillStyle = "#e8eaf0";
+    ctx.font = "28px Archivo"; ctx.fillStyle = "#e8eaf0";
     ctx.fillText("Balapan berikutnya " + Math.max(1, Math.ceil(6 - stateT)) + " detik lagi...", W / 2, H / 2 + 128);
     ctx.textAlign = "left";
   }
   if (state === "racing") {
-    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "bold 24px Arial"; ctx.textAlign = "center";
-    ctx.fillText("🔥 KIRIM GIFT / TEKAN NOMOR MOBIL BUAT BOOST 🔥", W / 2, 1528);
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "bold 24px Archivo"; ctx.textAlign = "center";
+    ctx.fillText("🔥 KIRIM GIFT BUAT BOOST JAGOANMU! 🔥", W / 2, 1528);
     ctx.textAlign = "left";
   }
 }
@@ -384,7 +398,7 @@ function draw() {
 const boostbar = document.getElementById("boostbar");
 CARS.forEach(c => {
   const b = document.createElement("button");
-  b.textContent = c.key + " " + c.short;
+  b.innerHTML = '<img src="' + c.gift + '" alt="">' + c.key + " " + c.short;
   b.style.background = c.color;
   b.onclick = () => { const car = cars.find(x => x.name === c.name); if (car) boost(car, "kamu"); };
   boostbar.appendChild(b);
