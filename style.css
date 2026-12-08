@@ -1,0 +1,20 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: #05060a; font-family: "Segoe UI", Arial, sans-serif; }
+#stage {
+  height: 100vh; margin: 0 auto; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start; gap: 8px; padding: 8px 0;
+}
+canvas {
+  height: calc(100vh - 120px); aspect-ratio: 1080 / 1920; max-width: 96vw;
+  border-radius: 14px; box-shadow: 0 0 60px rgba(225, 6, 0, .25);
+  background: #10131c;
+}
+#boostbar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 96vw; }
+#boostbar button {
+  border: 2px solid rgba(255,255,255,.25); color: #fff; font-weight: 700;
+  padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 13px;
+  text-shadow: 0 1px 2px rgba(0,0,0,.7);
+}
+#boostbar button:active { transform: scale(.94); }
+#hint { color: #9aa3b2; font-size: 13px; text-align: center; }
+#hint b { color: #fff; }
