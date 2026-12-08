@@ -57,6 +57,35 @@ const START_X = TRACK.x + 70;          // garis start (px)
 const FINISH_X = TRACK.x + TRACK.w - 90; // garis finish (px)
 const RACE_LEN = FINISH_X - START_X;
 
+// ---- sound effect (WebAudio, tanpa file) ----
+let audioCtx = null, lastBoostSfx = 0;
+function ensureAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* abaikan */ } }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(freqA, freqB, dur, type, vol, delay) {
+  if (!audioCtx) return;
+  const t0 = audioCtx.currentTime + (delay || 0);
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || "square";
+  o.frequency.setValueAtTime(freqA, t0);
+  if (freqB) o.frequency.exponentialRampToValueAtTime(freqB, t0 + dur);
+  g.gain.setValueAtTime(vol || 0.05, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function sfxBoost() {
+  const now = performance.now();
+  if (now - lastBoostSfx < 90) return; // jangan spam bunyi
+  lastBoostSfx = now;
+  tone(280, 950, 0.18, "sawtooth", 0.06); // whoosh nitro
+}
+function sfxBeep(final) { tone(final ? 990 : 620, null, final ? 0.28 : 0.12, "square", 0.05); }
+function sfxWin() { [523, 659, 784, 1047].forEach((f, i) => tone(f, null, 0.22, "triangle", 0.07, i * 0.11)); }
+window.addEventListener("pointerdown", ensureAudio);
+window.addEventListener("keydown", ensureAudio);
+
 // ---- state ----
 let wins = JSON.parse(localStorage.getItem("supercar-wins") || "{}");
 let raceNo = parseInt(localStorage.getItem("supercar-race") || "1", 10);
@@ -103,6 +132,7 @@ function saveWins() {
 
 function boost(car, source) {
   if (state !== "racing" || car.finished) return;
+  sfxBoost();
   car.boostT = Math.min(6, car.boostT + 3.0); // gift bertumpuk = nitro lebih lama
   for (let i = 0; i < 14; i++) {
     particles.push({
@@ -124,10 +154,15 @@ function laneY(lane) { return TRACK.y + lane * (TRACK.laneH + TRACK.gap); }
 
 // ---- update ----
 let finishCount = 0;
+let lastCount = 3;
 function update(dt) {
   stateT += dt;
 
-  if (state === "countdown" && stateT > 3) { state = "racing"; stateT = 0; }
+  if (state === "countdown") {
+    const c = Math.max(1, Math.ceil(3 - stateT));
+    if (c !== lastCount) { lastCount = c; sfxBeep(false); }
+    if (stateT > 3) { state = "racing"; stateT = 0; lastCount = 3; sfxBeep(true); }
+  }
   if (state === "finished" && stateT > 6) { raceNo++; saveWins(); resetRace(); }
 
   if (state === "racing") {
@@ -153,6 +188,7 @@ function update(dt) {
           wins[car.name] = (wins[car.name] || 0) + 1;
           saveWins();
           confetti(car);
+          sfxWin();
           state = "finished"; stateT = 0;
         }
       }
@@ -185,7 +221,7 @@ function confetti(car) {
 // ---- gambar mobil (sprite PNG dari Google, fallback vektor) ----
 function drawCar(car) {
   const cx = carX(car);
-  const cy = laneY(car.lane) + TRACK.laneH / 2 + Math.sin(car.wobble) * 1.5;
+  const cy = laneY(car.lane) + TRACK.laneH / 2; // tetap di jalur — tidak melayang/goyang
   const L = 118, Wd = 52; // panjang & lebar mobil (fallback vektor)
   const img = car.image;
   if (img && img.complete && img.naturalWidth > 0) {

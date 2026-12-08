@@ -50,10 +50,13 @@ nitro, jadi penonton beneran bisa ngubah hasil balapan.
 
 ## Musik & font
 
-- **Musik:** tombol **🎵 MUSIK** di bawah game memutar kompilasi
-  "Top Songs 2026 — Top Hits & Music 2026" dari YouTube (looping, lewat
-  player resmi YouTube). Ganti videonya: edit `YT_VIDEO_ID` di `index.html`.
-  Catatan: lagu komersial di TikTok Live bisa kena mute hak cipta.
+- **Musik:** tombol **🎵 MUSIK** di bawah game memutar video YouTube pilihan
+  Raffa (`jKlL6wvGrbc`, looping, lewat player resmi YouTube). Ganti videonya:
+  edit `YT_VIDEO_ID` di `index.html`. Catatan: lagu komersial di TikTok Live
+  bisa kena mute hak cipta.
+- **Sound effect:** bunyi WebAudio tanpa file — whoosh pas boost, beep
+  countdown, fanfare pas ada juara. Aktif setelah klik/tekan tombol pertama
+  (aturan autoplay browser).
 - **Font (Google Fonts):** **Orbitron** buat judul & angka besar (vibe
   racing/futuristik), **Archivo** buat label, chat & tombol (bersih, terbaca).
 
